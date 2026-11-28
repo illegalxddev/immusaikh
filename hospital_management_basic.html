@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management System</title>
+
+    <!-- CSS: This part controls how the page looks. -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 750px;
+            margin: 30px auto;
+            padding: 0 15px;
+            line-height: 1.5;
+            color: #222;
+        }
+
+        input, select, button {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px;
+            margin: 5px 0 14px;
+            font: inherit;
+        }
+
+        button {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .menu button {
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .section {
+            margin-top: 22px;
+            padding-top: 10px;
+            border-top: 1px solid #ccc;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .result {
+            white-space: pre-line;
+            margin-top: 18px;
+            padding: 12px;
+            border: 1px solid #aaa;
+        }
+
+        label {
+            display: block;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HTML: This is the visible content of the website. -->
+    <h1>HOSPITAL MANAGEMENT SYSTEM</h1>
+    <p>Made By Immu Saikh</p>
+    <hr>
+
+    <div class="menu">
+        <button type="button" onclick="showSection('registration')">1. New Registration</button>
+        <button type="button" onclick="showSection('old-patient')">2. Old Patient</button>
+    </div>
+
+    <p id="message" aria-live="polite"></p>
+
+    <!-- NEW REGISTRATION -->
+    <section id="registration" class="section">
+        <h2>NEW REGISTRATION</h2>
+
+        <form id="registration-form">
+            <label for="name">Patient Name:</label>
+            <input id="name" type="text" required>
+
+            <label for="age">Age:</label>
+            <input id="age" type="number" min="0" required>
+
+            <label for="dob">Date of Birth (DD/MM/YYYY):</label>
+            <input id="dob" type="text" placeholder="DD/MM/YYYY" required>
+
+            <label for="gender">Gender:</label>
+            <input id="gender" type="text" required>
+
+            <label for="mobile">Mobile Number:</label>
+            <input id="mobile" type="tel" required>
+
+            <label for="visit-type">Visit Type:</label>
+            <select id="visit-type" required>
+                <option value="Normal">Normal</option>
+                <option value="Emergency">Emergency</option>
+            </select>
+
+            <label for="department">Department:</label>
+            <select id="department" required>
+                <option value="Surgery">Surgery</option>
+                <option value="Mother & Child Care">Mother &amp; Child Care</option>
+                <option value="Cardiology">Cardiology</option>
+                <option value="Neurological">Neurological</option>
+            </select>
+
+            <button type="submit">Register Patient</button>
+        </form>
+
+        <div id="registration-result" class="result hidden"></div>
+    </section>
+
+    <!-- OLD PATIENT -->
+    <section id="old-patient" class="section hidden">
+        <h2>OLD PATIENT</h2>
+
+        <form id="lookup-form">
+            <label for="patient-id">Enter Patient ID:</label>
+            <input id="patient-id" type="text" placeholder="Example: IMRAN-101" required>
+            <button type="submit">Search Patient</button>
+        </form>
+
+        <div id="patient-information" class="result hidden"></div>
+
+        <div id="new-visit" class="hidden">
+            <h3>New Visit</h3>
+            <form id="new-visit-form">
+                <label for="old-visit-type">Visit Type:</label>
+                <select id="old-visit-type">
+                    <option value="Normal">Normal</option>
+                    <option value="Emergency">Emergency</option>
+                </select>
+
+                <label for="old-department">Department:</label>
+                <select id="old-department">
+                    <option value="Surgery">Surgery</option>
+                    <option value="Mother & Child Care">Mother &amp; Child Care</option>
+                    <option value="Cardiology">Cardiology</option>
+                    <option value="Neurological">Neurological</option>
+                </select>
+
+                <button type="submit">Create New Visit</button>
+            </form>
+        </div>
+
+        <div id="old-visit-result" class="result hidden"></div>
+    </section>
+
+    <hr>
+    <p>3. To close the website, simply close this browser tab.</p>
+
+    <!-- JavaScript: This part makes the website work. -->
+    <script>
+        // Load saved patient data from the browser.
+        // localStorage keeps the data even after the page is refreshed.
+        let patients = JSON.parse(localStorage.getItem("hospitalPatients")) || {};
+        let token = Number(localStorage.getItem("hospitalToken")) || 0;
+        let selectedPatientId = null;
+
+        // Show one section and hide the other section.
+        function showSection(sectionName) {
+            document.getElementById("registration").classList.add("hidden");
+            document.getElementById("old-patient").classList.add("hidden");
+            document.getElementById(sectionName).classList.remove("hidden");
+            document.getElementById("message").textContent = "";
+        }
+
+        // Decide which room belongs to the selected visit type and department.
+        function getRoom(visitType, department) {
+            const normalRooms = {
+                "Surgery": 1,
+                "Mother & Child Care": 2,
+                "Cardiology": 3,
+                "Neurological": 4
+            };
+
+            const emergencyRooms = {
+                "Surgery": 101,
+                "Mother & Child Care": 102,
+                "Cardiology": 103,
+                "Neurological": 104
+            };
+
+            if (visitType === "Normal") {
+                return normalRooms[department];
+            }
+            return emergencyRooms[department];
+        }
+
+        // Save the latest data in the browser.
+        function saveData() {
+            localStorage.setItem("hospitalPatients", JSON.stringify(patients));
+            localStorage.setItem("hospitalToken", String(token));
+        }
+
+        // Format the saved details of a patient for the old-patient screen.
+        function showPatientInformation(patientId, patient) {
+            return "PATIENT INFORMATION\n" +
+                "------------------------------\n" +
+                "Patient ID : " + patientId + "\n" +
+                "Name       : " + patient.name + "\n" +
+                "Age        : " + patient.age + "\n" +
+                "Date of Birth : " + patient.dob + "\n" +
+                "Gender     : " + patient.gender + "\n" +
+                "Mobile     : " + patient.mobile + "\n" +
+                "Last Token : " + patient.token + "\n" +
+                "Last Visit : " + patient.visit_type + "\n" +
+                "Department : " + patient.department + "\n" +
+                "Room       : " + patient.room;
+        }
+
+        // Display the details of a visit.
+        function showVisitDetails(patientId, patient) {
+            return "VISIT DETAILS\n" +
+                "------------------------------\n" +
+                "Patient ID : " + patientId + "\n" +
+                "Name       : " + patient.name + "\n" +
+                "Token      : " + patient.token + "\n" +
+                "Visit Type : " + patient.visit_type + "\n" +
+                "Department : " + patient.department + "\n" +
+                "Room       : " + patient.room + "\n" +
+                "------------------------------\n" +
+                "Please visit Room " + patient.room;
+        }
+
+        // Create a new patient registration.
+        document.getElementById("registration-form").addEventListener("submit", function(event) {
+            event.preventDefault(); // Stop the form from reloading the page.
+
+            const name = document.getElementById("name").value.trim();
+            const age = document.getElementById("age").value;
+            const dob = document.getElementById("dob").value.trim();
+            const gender = document.getElementById("gender").value.trim();
+            const mobile = document.getElementById("mobile").value.trim();
+            const visitType = document.getElementById("visit-type").value;
+            const department = document.getElementById("department").value;
+
+            // Make an ID from the patient's name, for example IMRAN-101.
+            const nameId = name.toUpperCase().replace(/\s/g, "");
+            let number = 101;
+            let patientId = nameId + "-" + number;
+
+            while (patients[patientId]) {
+                number++;
+                patientId = nameId + "-" + number;
+            }
+
+            token++;
+            const room = getRoom(visitType, department);
+
+            patients[patientId] = {
+                name: name,
+                age: age,
+                dob: dob,
+                gender: gender,
+                mobile: mobile,
+                token: token,
+                visit_type: visitType,
+                department: department,
+                room: room
+            };
+
+            saveData();
+
+            const result = document.getElementById("registration-result");
+            result.textContent = "Registration successful!\nYour Patient ID is: " + patientId + "\n\n" +
+                showVisitDetails(patientId, patients[patientId]);
+            result.classList.remove("hidden");
+
+            this.reset();
+        });
+
+        // Search for an already registered patient.
+        document.getElementById("lookup-form").addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const patientId = document.getElementById("patient-id").value.trim().toUpperCase();
+            const patient = patients[patientId];
+            const information = document.getElementById("patient-information");
+            const newVisitSection = document.getElementById("new-visit");
+            const visitResult = document.getElementById("old-visit-result");
+
+            visitResult.classList.add("hidden");
+
+            if (!patient) {
+                information.textContent = "Patient not found.";
+                information.classList.remove("hidden");
+                newVisitSection.classList.add("hidden");
+                selectedPatientId = null;
+                return;
+            }
+
+            selectedPatientId = patientId;
+            information.textContent = showPatientInformation(patientId, patient);
+            information.classList.remove("hidden");
+            newVisitSection.classList.remove("hidden");
+        });
+
+        // Create another visit for the selected old patient.
+        document.getElementById("new-visit-form").addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            if (!selectedPatientId || !patients[selectedPatientId]) {
+                return;
+            }
+
+            const patient = patients[selectedPatientId];
+            const visitType = document.getElementById("old-visit-type").value;
+            const department = document.getElementById("old-department").value;
+
+            token++;
+            patient.token = token;
+            patient.visit_type = visitType;
+            patient.department = department;
+            patient.room = getRoom(visitType, department);
+
+            saveData();
+
+            const result = document.getElementById("old-visit-result");
+            result.textContent = showVisitDetails(selectedPatientId, patient);
+            result.classList.remove("hidden");
+
+            // Update the patient information with the latest visit details.
+            document.getElementById("patient-information").textContent =
+                showPatientInformation(selectedPatientId, patient);
+        });
+    </script>
+</body>
+</html>
