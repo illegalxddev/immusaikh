@@ -1,0 +1,292 @@
+# Hospital Management System
+# Made By Immu Saikh
+
+patients = {}
+token = 0
+
+while True:
+
+    print("\n")
+    print("=" * 45)
+    print("       HOSPITAL MANAGEMENT SYSTEM")
+    print("=" * 45)
+    print("1. New Registration")
+    print("2. Old Patient")
+    print("3. Exit")
+    print("=" * 45)
+
+    choice = input("Enter your choice: ")
+
+    # ================= NEW REGISTRATION =================
+
+    if choice == "1":
+
+        print("\n")
+        print("=" * 45)
+        print("             NEW REGISTRATION")
+        print("=" * 45)
+
+        name = input("Enter patient name: ")
+
+        while name == "":
+            print("Name cannot be empty.")
+            name = input("Enter patient name: ")
+
+        age = input("Enter age: ")
+        dob = input("Enter date of birth (DD/MM/YYYY): ")
+        gender = input("Enter gender: ")
+        mobile = input("Enter mobile number: ")
+
+        # Patient ID
+        name_id = name.upper().replace(" ", "")
+        number = 101
+
+        patient_id = name_id + "-" + str(number)
+
+        while patient_id in patients:
+            number = number + 1
+            patient_id = name_id + "-" + str(number)
+
+        # Patient Details
+        patients[patient_id] = {
+            "name": name,
+            "age": age,
+            "dob": dob,
+            "gender": gender,
+            "mobile": mobile
+        }
+
+        print("\nRegistration successful!")
+        print("Your Patient ID is:", patient_id)
+
+        # Visit Type
+        print("\nSelect Visit Type")
+        print("1. Normal")
+        print("2. Emergency")
+
+        visit = input("Enter your choice: ")
+
+        while visit not in ("1", "2"):
+            print("Please enter 1 or 2.")
+            visit = input("Enter your choice: ")
+
+        if visit == "1":
+            visit_type = "Normal"
+        else:
+            visit_type = "Emergency"
+
+        # Department
+        print("\nSelect Department")
+        print("1. Surgery")
+        print("2. Mother & Child Care")
+        print("3. Cardiology")
+        print("4. Neurological")
+
+        department_choice = input("Enter your choice: ")
+
+        departments = (
+            "Surgery",
+            "Mother & Child Care",
+            "Cardiology",
+            "Neurological"
+        )
+
+        while department_choice not in ("1", "2", "3", "4"):
+            print("Please enter 1, 2, 3 or 4.")
+            department_choice = input("Enter your choice: ")
+
+        department = departments[int(department_choice) - 1]
+
+        # Room
+        if visit_type == "Normal":
+
+            rooms = {
+                "Surgery": 1,
+                "Mother & Child Care": 2,
+                "Cardiology": 3,
+                "Neurological": 4
+            }
+
+        else:
+
+            rooms = {
+                "Surgery": 101,
+                "Mother & Child Care": 102,
+                "Cardiology": 103,
+                "Neurological": 104
+            }
+
+        room = rooms[department]
+
+        # Token
+        token = token + 1
+
+        patients[patient_id]["token"] = token
+        patients[patient_id]["visit_type"] = visit_type
+        patients[patient_id]["department"] = department
+        patients[patient_id]["room"] = room
+
+        # Visit Details
+        print("\n")
+        print("=" * 45)
+        print("             VISIT DETAILS")
+        print("=" * 45)
+        print("Patient ID :", patient_id)
+        print("Name       :", name)
+        print("Token      :", token)
+        print("Visit Type :", visit_type)
+        print("Department :", department)
+        print("Room       :", room)
+        print("=" * 45)
+        print("Please visit Room", room)
+        print("=" * 45)
+
+        input("\nPress Enter to continue...")
+
+
+    # ================= OLD PATIENT =================
+
+    elif choice == "2":
+
+        print("\n")
+        print("=" * 45)
+        print("               OLD PATIENT")
+        print("=" * 45)
+
+        patient_id = input("Enter Patient ID: ").upper()
+
+        if patient_id not in patients:
+
+            print("\nPatient not found.")
+            input("Press Enter to continue...")
+
+        else:
+
+            patient = patients[patient_id]
+
+            print("\nPatient found!")
+
+            print("\n")
+            print("=" * 45)
+            print("             PATIENT INFORMATION")
+            print("=" * 45)
+            print("Patient ID :", patient_id)
+            print("Name       :", patient["name"])
+            print("Age        :", patient["age"])
+            print("Date of Birth :", patient["dob"])
+            print("Gender     :", patient["gender"])
+            print("Mobile     :", patient["mobile"])
+
+            if "token" in patient:
+                print("Last Token :", patient["token"])
+                print("Last Visit :", patient["visit_type"])
+                print("Department :", patient["department"])
+                print("Room       :", patient["room"])
+
+            print("=" * 45)
+
+            print("\n1. New Visit")
+            print("2. Back")
+
+            old_choice = input("Enter your choice: ")
+
+            if old_choice == "1":
+
+                # Visit Type
+                print("\nSelect Visit Type")
+                print("1. Normal")
+                print("2. Emergency")
+
+                visit = input("Enter your choice: ")
+
+                while visit not in ("1", "2"):
+                    print("Please enter 1 or 2.")
+                    visit = input("Enter your choice: ")
+
+                if visit == "1":
+                    visit_type = "Normal"
+                else:
+                    visit_type = "Emergency"
+
+                # Department
+                print("\nSelect Department")
+                print("1. Surgery")
+                print("2. Mother & Child Care")
+                print("3. Cardiology")
+                print("4. Neurological")
+
+                department_choice = input("Enter your choice: ")
+
+                departments = (
+                    "Surgery",
+                    "Mother & Child Care",
+                    "Cardiology",
+                    "Neurological"
+                )
+
+                while department_choice not in ("1", "2", "3", "4"):
+                    print("Please enter 1, 2, 3 or 4.")
+                    department_choice = input("Enter your choice: ")
+
+                department = departments[int(department_choice) - 1]
+
+                # Room
+                if visit_type == "Normal":
+
+                    rooms = {
+                        "Surgery": 1,
+                        "Mother & Child Care": 2,
+                        "Cardiology": 3,
+                        "Neurological": 4
+                    }
+
+                else:
+
+                    rooms = {
+                        "Surgery": 101,
+                        "Mother & Child Care": 102,
+                        "Cardiology": 103,
+                        "Neurological": 104
+                    }
+
+                room = rooms[department]
+
+                # New Token
+                token = token + 1
+
+                patient["token"] = token
+                patient["visit_type"] = visit_type
+                patient["department"] = department
+                patient["room"] = room
+
+                # Visit Details
+                print("\n")
+                print("=" * 45)
+                print("             VISIT DETAILS")
+                print("=" * 45)
+                print("Patient ID :", patient_id)
+                print("Name       :", patient["name"])
+                print("Token      :", token)
+                print("Visit Type :", visit_type)
+                print("Department :", department)
+                print("Room       :", room)
+                print("=" * 45)
+                print("Please visit Room", room)
+                print("=" * 45)
+
+                input("\nPress Enter to continue...")
+
+
+    # ================= EXIT =================
+
+    elif choice == "3":
+
+        print("\nThank you for using Hospital Management System.")
+        break
+
+    else:
+
+        print("\nPlease enter 1, 2 or 3.")
+
+
+# Made By Immu Saikh
